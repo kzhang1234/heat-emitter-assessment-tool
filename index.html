@@ -3,111 +3,150 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Heat Emitter Assessment Tool</title>
+<title>Heat Emitter Assessment · Compact Bar</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #222; font-size: 14px; }
+:root {
+  --ink: #171a20;
+  --ink-soft: #5c5e62;
+  --ink-faint: #93949a;
+  --line: #e5e5e5;
+  --surface: #ffffff;
+  --bg: #ffffff;
+  --accent: #171a20;
+  --accent-hover: #393c41;
+  --green: #0f7a3d;
+  --yellow: #a67c00;
+  --orange: #b3541e;
+  --red: #b3261e;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
 
 /* ── Header ── */
-header { background: #1a3a5c; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
-.header-text h1 { font-size: 1.2rem; font-weight: 700; }
-.header-text p { font-size: 0.8rem; opacity: 0.75; margin-top: 3px; }
-.print-btn { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
-.print-btn:hover { background: rgba(255,255,255,0.28); }
+header {
+  background: var(--surface); color: var(--ink); padding: 18px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.header-inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.header-text h1 { font-size: 0.92rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink); }
+.lead-text { max-width: 680px; margin: 0 auto 8px; padding: 0 4px; font-size: 0.95rem; color: var(--ink-soft); line-height: 1.6; }
+.print-btn {
+  background: transparent; color: var(--ink); border: none; padding: 6px 2px;
+  cursor: pointer; font-size: 0.82rem; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+  border-bottom: 1px solid var(--ink); transition: color 0.15s, border-color 0.15s;
+}
+.print-btn:hover { color: var(--ink-soft); border-color: var(--ink-soft); }
 
 /* ── Layout ── */
-.container { max-width: 1000px; margin: 0 auto; padding: 18px 16px; }
+.container { max-width: 1080px; margin: 0 auto; padding: 36px 20px 56px; }
 
 /* ── Cards ── */
-.card { background: white; border-radius: 8px; border: 1px solid #dde3ec; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-.card-header { background: #f4f7fb; padding: 10px 16px; border-bottom: 1px solid #dde3ec; }
-.card-header h2 { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #556; }
-.card-body { padding: 14px 16px; }
+.card { background: var(--surface); border-radius: 16px; border: 1px solid var(--line); margin-bottom: 24px; overflow: hidden; }
+.card-header { background: transparent; padding: 20px 24px 14px; border-bottom: none; }
+.card-header h2 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--ink-faint); }
+.card-body { padding: 4px 24px 24px; }
 
 /* ── Form fields ── */
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .span2 { grid-column: span 2; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field label { font-size: 0.73rem; font-weight: 600; color: #667; text-transform: uppercase; letter-spacing: 0.4px; }
-.field input, .field select { padding: 7px 10px; border: 1px solid #cdd3dc; border-radius: 5px; font-size: 0.88rem; background: white; color: #222; }
-.field input:focus, .field select:focus { outline: none; border-color: #1a3a5c; box-shadow: 0 0 0 2px rgba(26,58,92,0.1); }
-.field input[readonly], .field input.auto { background: #f4f7fb; color: #557; font-style: italic; }
-.field-row { display: flex; gap: 8px; align-items: flex-end; }
-.field-row .field { flex: 1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.72rem; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+.field input, .field select {
+  padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; font-size: 0.92rem;
+  background: #f4f4f4; color: var(--ink); transition: border-color 0.15s, background 0.15s;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--ink); background: white; }
+.field input[readonly], .field input.auto { background: #f4f4f4; color: var(--ink-soft); font-style: normal; }
+.field-row { display: flex; gap: 10px; align-items: stretch; }
+.field-row input {
+  flex: 1; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px;
+  font-size: 0.92rem; background: #f4f4f4; color: var(--ink); transition: border-color 0.15s, background 0.15s;
+}
+.field-row input:focus { outline: none; border-color: var(--ink); background: white; }
 
 /* ── ZIP ── */
-.zip-btn { padding: 7px 12px; background: #1a3a5c; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.82rem; white-space: nowrap; align-self: flex-end; height: 34px; }
-.zip-btn:hover { background: #14304e; }
-.zip-ok  { font-size: 0.75rem; color: #177a36; margin-top: 4px; font-weight: 500; }
-.zip-err { font-size: 0.75rem; color: #b05000; margin-top: 4px; }
+.zip-btn {
+  padding: 0 18px; background: var(--accent); color: white; border: none; border-radius: 8px;
+  cursor: pointer; font-size: 0.84rem; font-weight: 600; white-space: nowrap;
+  transition: background 0.15s;
+}
+.zip-btn:hover { background: var(--accent-hover); }
+.zip-ok  { font-size: 0.78rem; color: var(--green); margin-top: 6px; font-weight: 600; }
+.zip-err { font-size: 0.78rem; color: var(--orange); margin-top: 6px; }
 
 /* ── Room cards ── */
-.room-card { background: white; border-radius: 8px; border: 1px solid #dde3ec; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
-.room-hdr { background: #e8eef5; padding: 10px 14px; border-bottom: 1px solid #dde3ec; display: flex; align-items: center; gap: 8px; }
-.room-name { border: none; background: transparent; font-size: 0.98rem; font-weight: 700; color: #1a3a5c; flex: 1; min-width: 0; padding: 0; }
-.room-name:focus { outline: none; border-bottom: 1px solid #1a3a5c; }
-.btn-x { background: none; border: none; cursor: pointer; color: #bbb; padding: 2px 6px; border-radius: 4px; font-size: 0.9rem; line-height: 1; }
-.btn-x:hover { background: #fee; color: #c00; }
-.room-hl { padding: 12px 14px 0; }
-.room-hl .field { max-width: 240px; }
+.room-card { background: var(--surface); border-radius: 16px; border: 1px solid var(--line); margin-bottom: 20px; overflow: hidden; }
+.room-hdr { background: transparent; padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+.room-name { border: none; background: transparent; font-size: 1.05rem; font-weight: 700; color: var(--ink); flex: 1; min-width: 0; padding: 0; letter-spacing: -0.01em; }
+.room-name:focus { outline: none; border-bottom: 1px solid var(--ink); }
+.btn-x { background: none; border: none; cursor: pointer; color: var(--ink-faint); padding: 4px 8px; border-radius: 8px; font-size: 0.95rem; line-height: 1; transition: background 0.15s, color 0.15s; }
+.btn-x:hover { background: #f4f4f4; color: var(--red); }
+.room-hl { padding: 18px 24px 0; }
+.room-hl .field { max-width: 260px; }
 
 /* ── Emitter list ── */
-.emitter-list { margin: 10px 14px 0; }
-.em-card { border: 1px solid #dde3ec; border-radius: 6px; margin-bottom: 8px; overflow: hidden; background: #fafbfc; }
-.em-hdr { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #eef1f6; border-bottom: 1px solid #dde3ec; flex-wrap: wrap; }
-.em-lbl { font-size: 0.7rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 0.4px; flex: 0 0 auto; }
-.type-toggle { display: flex; border: 1px solid #cdd3dc; border-radius: 5px; overflow: hidden; min-height: 30px; flex: 1 1 100%; min-width: 0; }
-.type-toggle button { flex: 1 1 0; border: none; background: white; cursor: pointer; font-size: 0.72rem; color: #667; font-weight: 600; padding: 5px 6px; white-space: normal; line-height: 1.15; transition: all 0.12s; }
-.type-toggle button + button { border-left: 1px solid #cdd3dc; }
-.type-toggle button.active { background: #1a3a5c; color: white; }
-.type-toggle button:not(.active):hover { background: #eef1f6; }
-.em-body { padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.emitter-list { margin: 16px 24px 0; }
+.em-card { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; overflow: hidden; background: #fbfbfb; }
+.em-hdr { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: transparent; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.em-lbl { font-size: 0.68rem; font-weight: 700; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.6px; flex: 0 0 auto; }
+.type-toggle { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; min-height: 34px; flex: 1 1 100%; min-width: 0; background: #f4f4f4; }
+.type-toggle button { flex: 1 1 0; border: none; background: transparent; cursor: pointer; font-size: 0.74rem; color: var(--ink-soft); font-weight: 600; padding: 6px 8px; white-space: normal; line-height: 1.15; border-radius: 999px; transition: all 0.15s; }
+.type-toggle button + button { border-left: none; }
+.type-toggle button.active { background: var(--ink); color: white; }
+.type-toggle button:not(.active):hover { color: var(--ink); }
+.em-body { padding: 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .em-body .span2 { grid-column: span 2; }
 .em-body .span3 { grid-column: span 3; }
 
 /* auto-display formula box */
-.formula-box { background: #f0f4f8; border: 1px solid #cdd3dc; border-radius: 5px; padding: 6px 10px; font-family: 'Courier New', monospace; font-size: 0.78rem; color: #335; line-height: 1.5; }
-.formula-box .ref-cap { font-weight: 700; color: #1a3a5c; margin-top: 2px; }
-.ci-hint { font-size: 0.68rem; color: #889; line-height: 1.35; margin-top: 3px; }
-.ci-hint a { color: #1a3a5c; }
+.formula-box { background: #f4f4f4; border: none; border-radius: 10px; padding: 10px 13px; font-family: 'Courier New', monospace; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.5; }
+.formula-box .ref-cap { font-weight: 700; color: var(--ink); margin-top: 3px; }
+.ci-hint { font-size: 0.7rem; color: var(--ink-faint); line-height: 1.4; margin-top: 5px; }
+.ci-hint a { color: var(--ink); font-weight: 600; text-decoration: underline; }
 
-.btn-add-em { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: #eef1f6; color: #1a3a5c; border: 1px dashed #9aaecc; border-radius: 5px; cursor: pointer; font-size: 0.78rem; font-weight: 600; margin: 8px 14px 12px; }
-.btn-add-em:hover { background: #dde7f3; }
+.btn-add-em { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; font-size: 0.8rem; font-weight: 600; margin: 12px 24px 16px; transition: border-color 0.15s, background 0.15s; }
+.btn-add-em:hover { background: #f4f4f4; border-color: var(--ink-faint); }
 
-/* ── Results bar ── */
-.results-bar { padding: 10px 14px; background: #e8eef5; border-top: 1px solid #dde3ec; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.res-item { text-align: center; }
-.res-lbl { font-size: 0.65rem; color: #889; text-transform: uppercase; letter-spacing: 0.4px; }
-.res-val { font-size: 1.05rem; font-weight: 700; color: #1a3a5c; margin-top: 3px; }
-.res-sub { font-size: 0.7rem; color: #778; margin-top: 1px; }
-.compat-badges { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; }
+/* ── Results bar (Tesla spec-row style) ── */
+.results-bar { padding: 20px 24px; background: transparent; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); }
+.res-item { text-align: center; border-left: 1px solid var(--line); }
+.res-item:first-child { border-left: none; }
+.res-lbl { font-size: 0.66rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+.res-val { font-size: 1.5rem; font-weight: 700; color: var(--ink); margin-top: 6px; letter-spacing: -0.02em; }
+.res-sub { font-size: 0.74rem; color: var(--ink-soft); margin-top: 3px; }
+.compat-badges { display: flex; flex-direction: column; align-items: center; gap: 5px; margin-top: 6px; }
 
-/* ── Badges ── */
-.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
-.bg-green  { background: #d0f0da; color: #15622a; }
-.bg-yellow { background: #fff3c4; color: #7a5200; }
-.bg-orange { background: #ffe0b2; color: #7a3800; }
-.bg-red    { background: #fdd; color: #a00; }
+/* ── Badges (flat, no fill, colored text + dot) ── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 0; border-radius: 0; font-size: 0.76rem; font-weight: 600; white-space: nowrap; background: transparent !important; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.bg-green  { color: var(--green); }
+.bg-yellow { color: var(--yellow); }
+.bg-orange { color: var(--orange); }
+.bg-red    { color: var(--red); }
 
 /* ── Add room button ── */
-.btn-add-room { display: inline-flex; align-items: center; gap: 8px; padding: 9px 20px; background: #1a3a5c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 600; margin-bottom: 18px; }
-.btn-add-room:hover { background: #14304e; }
+.btn-add-room { display: inline-flex; align-items: center; gap: 8px; padding: 14px 30px; background: var(--accent); color: white; border: none; border-radius: 999px; cursor: pointer; font-size: 0.9rem; font-weight: 600; margin-bottom: 24px; transition: background 0.15s; }
+.btn-add-room:hover { background: var(--accent-hover); }
 
 /* ── Empty state ── */
-.empty { text-align: center; padding: 28px; color: #bbb; font-size: 0.88rem; background: white; border-radius: 8px; border: 1px dashed #cdd3dc; margin-bottom: 14px; }
+.empty { text-align: center; padding: 44px; color: var(--ink-faint); font-size: 0.9rem; background: #fafafa; border-radius: 16px; border: 1px solid var(--line); margin-bottom: 20px; }
 
 /* ── Summary table ── */
-.sum-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-.sum-table th { background: #1a3a5c; color: white; padding: 8px 12px; text-align: left; font-weight: 600; font-size: 0.75rem; }
-.sum-table td { padding: 8px 12px; border-bottom: 1px solid #e8eaed; vertical-align: middle; }
+.sum-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.sum-table th { background: transparent; color: var(--ink-faint); padding: 12px 16px; text-align: left; font-weight: 700; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--line); }
+.sum-table td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .sum-table tr:last-child td { border-bottom: none; }
-.sum-table tr:hover td { background: #f4f7fb; }
+.sum-table tr:hover td { background: #fafafa; }
 
 /* ── Print ── */
 @media print {
   body { background: white; font-size: 12px; }
-  header { background: #1a3a5c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  header { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-btn, .btn-add-room, .btn-add-em, .btn-x, .zip-btn { display: none !important; }
   .type-toggle { display: none !important; }
   .room-card, .card { page-break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
@@ -116,45 +155,47 @@ header { background: #1a3a5c; color: white; padding: 14px 24px; display: flex; j
   .sum-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .container { padding: 0; }
   .empty { display: none; }
-  /* Keep the disclaimer on the printed/exported PDF report and let it break cleanly */
   .disclaimer { page-break-inside: avoid; border-top: 1px solid #ccc; margin-top: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 /* ── Disclaimer / funding footer ── */
-.disclaimer { margin: 22px 0 12px; padding: 14px 16px; background: #f4f7fb; border: 1px solid #dde3ec; border-radius: 8px; font-size: 0.72rem; line-height: 1.55; color: #667; }
-.disclaimer h3 { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #556; margin-bottom: 6px; }
-.disclaimer p { margin-bottom: 8px; }
+.disclaimer { margin: 32px 0 12px; padding: 22px 0 0; background: transparent; border: none; border-top: 1px solid var(--line); font-size: 0.76rem; line-height: 1.65; color: var(--ink-soft); }
+.disclaimer h3 { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-faint); margin-bottom: 10px; }
+.disclaimer p { margin-bottom: 10px; }
 .disclaimer p:last-child { margin-bottom: 0; }
-.disclaimer .funding { font-style: italic; }
+.disclaimer .funding { font-style: italic; color: var(--ink-faint); }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="header-text">
-    <h1>Heat Emitter Assessment Tool</h1>
-    <p>Applicable to fin tube baseboard, cast iron baseboard &amp; cast iron radiators. Check compatibility with condensing boiler &amp; heat pump!</p>
+  <div class="header-inner">
+    <div class="header-text">
+      <h1>Heat Emitter Assessment</h1>
+    </div>
+    <button class="print-btn" onclick="window.print()">Export Report</button>
   </div>
-  <button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button>
 </header>
 
-<div class="container">
+<div class="container" style="padding-bottom:0">
+  <p class="lead-text">Screening tool for fin-tube, cast-iron baseboard, and cast-iron radiator systems — evaluates oversizing, required supply temperature, and condensing-boiler / heat-pump compatibility.</p>
+</div>
+
+<div class="container" style="padding-top:8px">
 
   <!-- ── System Settings ── -->
   <div class="card">
-    <div class="card-header"><h2>System Settings</h2></div>
+    <div class="card-header"><h2>System Configuration</h2></div>
     <div class="card-body">
       <!-- Row 1: ZIP + scope -->
       <div class="grid-3" style="margin-bottom:12px">
         <div class="field span2">
           <label>Home ZIP Code</label>
           <div class="field-row">
-            <div class="field">
-              <input type="text" id="zip-input" placeholder="e.g. 60601" maxlength="5" oninput="this.value=this.value.replace(/\D/g,'')">
-              <div id="zip-fb"></div>
-            </div>
+            <input type="text" id="zip-input" placeholder="e.g. 60601" maxlength="5" oninput="this.value=this.value.replace(/\D/g,'')">
             <button class="zip-btn" onclick="doZipLookup()">Look Up Design Temp</button>
           </div>
+          <div id="zip-fb"></div>
         </div>
         <div class="field">
           <label>Assessment Level</label>
@@ -185,20 +226,20 @@ header { background: #1a3a5c; color: white; padding: 14px 24px; display: flex; j
 
   <!-- ── Room cards ── -->
   <div id="rooms-wrap">
-    <div class="empty" id="empty-msg">No entries yet. Click the button below to add one.</div>
+    <div class="empty" id="empty-msg">No rooms added yet — use “Add Room” below to begin.</div>
   </div>
 
   <button class="btn-add-room" id="btn-add" onclick="addRoom()">＋ Add Room</button>
 
   <!-- ── Summary ── -->
   <div class="card" id="sum-card" style="display:none">
-    <div class="card-header"><h2>Summary</h2></div>
+    <div class="card-header"><h2>Results Summary</h2></div>
     <div style="overflow-x:auto">
       <table class="sum-table">
         <thead>
           <tr>
             <th id="sum-col-lbl">Room</th>
-            <th>Heat Loss (BTU/hr)</th>
+            <th>Manual J Heating Load (BTU/hr)</th>
             <th>Total Output @ 180°F (BTU/hr)</th>
             <th>Oversizing</th>
             <th>Req. Supply (°F)</th>
@@ -428,7 +469,7 @@ function clearAllRooms() {
   if (!document.getElementById('empty-msg')) {
     const m = document.createElement('div');
     m.className = 'empty'; m.id = 'empty-msg';
-    m.textContent = 'No entries yet. Click the button below to add one.';
+    m.textContent = 'No rooms added yet — use “Add Room” below to begin.';
     document.getElementById('rooms-wrap').appendChild(m);
   }
   updateSummary();
@@ -455,7 +496,7 @@ function addRoom() {
     </div>
     <div class="room-hl">
       <div class="field">
-        <label>Heat Loss (BTU/hr)</label>
+        <label>Manual J Heating Load (BTU/hr)</label>
         <input type="number" id="r${id}-hl" placeholder="e.g. 8000" min="0" oninput="recalcRoom(${id})">
       </div>
     </div>
@@ -493,7 +534,7 @@ function removeRoom(id) {
   if (!Object.keys(rooms).length) {
     const m = document.createElement('div');
     m.className = 'empty'; m.id = 'empty-msg';
-    m.textContent = 'No entries yet. Click the button below to add one.';
+    m.textContent = 'No rooms added yet — use “Add Room” below to begin.';
     document.getElementById('rooms-wrap').appendChild(m);
   }
   updateSummary();
