@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heat Emitter Assessment Tool</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f4f8; color: #222; font-size: 14px; }
+
+/* ── Header ── */
+header { background: #1a3a5c; color: white; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+.header-text h1 { font-size: 1.2rem; font-weight: 700; }
+.header-text p { font-size: 0.8rem; opacity: 0.75; margin-top: 3px; }
+.print-btn { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.82rem; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.print-btn:hover { background: rgba(255,255,255,0.28); }
+
+/* ── Layout ── */
+.container { max-width: 1000px; margin: 0 auto; padding: 18px 16px; }
+
+/* ── Cards ── */
+.card { background: white; border-radius: 8px; border: 1px solid #dde3ec; margin-bottom: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.card-header { background: #f4f7fb; padding: 10px 16px; border-bottom: 1px solid #dde3ec; }
+.card-header h2 { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #556; }
+.card-body { padding: 14px 16px; }
+
+/* ── Form fields ── */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.span2 { grid-column: span 2; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 0.73rem; font-weight: 600; color: #667; text-transform: uppercase; letter-spacing: 0.4px; }
+.field input, .field select { padding: 7px 10px; border: 1px solid #cdd3dc; border-radius: 5px; font-size: 0.88rem; background: white; color: #222; }
+.field input:focus, .field select:focus { outline: none; border-color: #1a3a5c; box-shadow: 0 0 0 2px rgba(26,58,92,0.1); }
+.field input[readonly], .field input.auto { background: #f4f7fb; color: #557; font-style: italic; }
+.field-row { display: flex; gap: 8px; align-items: flex-end; }
+.field-row .field { flex: 1; }
+
+/* ── ZIP ── */
+.zip-btn { padding: 7px 12px; background: #1a3a5c; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 0.82rem; white-space: nowrap; align-self: flex-end; height: 34px; }
+.zip-btn:hover { background: #14304e; }
+.zip-ok  { font-size: 0.75rem; color: #177a36; margin-top: 4px; font-weight: 500; }
+.zip-err { font-size: 0.75rem; color: #b05000; margin-top: 4px; }
+
+/* ── Room cards ── */
+.room-card { background: white; border-radius: 8px; border: 1px solid #dde3ec; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+.room-hdr { background: #e8eef5; padding: 10px 14px; border-bottom: 1px solid #dde3ec; display: flex; align-items: center; gap: 8px; }
+.room-name { border: none; background: transparent; font-size: 0.98rem; font-weight: 700; color: #1a3a5c; flex: 1; min-width: 0; padding: 0; }
+.room-name:focus { outline: none; border-bottom: 1px solid #1a3a5c; }
+.btn-x { background: none; border: none; cursor: pointer; color: #bbb; padding: 2px 6px; border-radius: 4px; font-size: 0.9rem; line-height: 1; }
+.btn-x:hover { background: #fee; color: #c00; }
+.room-hl { padding: 12px 14px 0; }
+.room-hl .field { max-width: 240px; }
+
+/* ── Emitter list ── */
+.emitter-list { margin: 10px 14px 0; }
+.em-card { border: 1px solid #dde3ec; border-radius: 6px; margin-bottom: 8px; overflow: hidden; background: #fafbfc; }
+.em-hdr { display: flex; align-items: center; gap: 8px; padding: 7px 12px; background: #eef1f6; border-bottom: 1px solid #dde3ec; flex-wrap: wrap; }
+.em-lbl { font-size: 0.7rem; font-weight: 700; color: #667; text-transform: uppercase; letter-spacing: 0.4px; flex: 0 0 auto; }
+.type-toggle { display: flex; border: 1px solid #cdd3dc; border-radius: 5px; overflow: hidden; min-height: 30px; flex: 1 1 100%; min-width: 0; }
+.type-toggle button { flex: 1 1 0; border: none; background: white; cursor: pointer; font-size: 0.72rem; color: #667; font-weight: 600; padding: 5px 6px; white-space: normal; line-height: 1.15; transition: all 0.12s; }
+.type-toggle button + button { border-left: 1px solid #cdd3dc; }
+.type-toggle button.active { background: #1a3a5c; color: white; }
+.type-toggle button:not(.active):hover { background: #eef1f6; }
+.em-body { padding: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.em-body .span2 { grid-column: span 2; }
+.em-body .span3 { grid-column: span 3; }
+
+/* auto-display formula box */
+.formula-box { background: #f0f4f8; border: 1px solid #cdd3dc; border-radius: 5px; padding: 6px 10px; font-family: 'Courier New', monospace; font-size: 0.78rem; color: #335; line-height: 1.5; }
+.formula-box .ref-cap { font-weight: 700; color: #1a3a5c; margin-top: 2px; }
+.ci-hint { font-size: 0.68rem; color: #889; line-height: 1.35; margin-top: 3px; }
+.ci-hint a { color: #1a3a5c; }
+
+.btn-add-em { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: #eef1f6; color: #1a3a5c; border: 1px dashed #9aaecc; border-radius: 5px; cursor: pointer; font-size: 0.78rem; font-weight: 600; margin: 8px 14px 12px; }
+.btn-add-em:hover { background: #dde7f3; }
+
+/* ── Results bar ── */
+.results-bar { padding: 10px 14px; background: #e8eef5; border-top: 1px solid #dde3ec; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.res-item { text-align: center; }
+.res-lbl { font-size: 0.65rem; color: #889; text-transform: uppercase; letter-spacing: 0.4px; }
+.res-val { font-size: 1.05rem; font-weight: 700; color: #1a3a5c; margin-top: 3px; }
+.res-sub { font-size: 0.7rem; color: #778; margin-top: 1px; }
+.compat-badges { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; }
+
+/* ── Badges ── */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+.bg-green  { background: #d0f0da; color: #15622a; }
+.bg-yellow { background: #fff3c4; color: #7a5200; }
+.bg-orange { background: #ffe0b2; color: #7a3800; }
+.bg-red    { background: #fdd; color: #a00; }
+
+/* ── Add room button ── */
+.btn-add-room { display: inline-flex; align-items: center; gap: 8px; padding: 9px 20px; background: #1a3a5c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 600; margin-bottom: 18px; }
+.btn-add-room:hover { background: #14304e; }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 28px; color: #bbb; font-size: 0.88rem; background: white; border-radius: 8px; border: 1px dashed #cdd3dc; margin-bottom: 14px; }
+
+/* ── Summary table ── */
+.sum-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.sum-table th { background: #1a3a5c; color: white; padding: 8px 12px; text-align: left; font-weight: 600; font-size: 0.75rem; }
+.sum-table td { padding: 8px 12px; border-bottom: 1px solid #e8eaed; vertical-align: middle; }
+.sum-table tr:last-child td { border-bottom: none; }
+.sum-table tr:hover td { background: #f4f7fb; }
+
+/* ── Print ── */
+@media print {
+  body { background: white; font-size: 12px; }
+  header { background: #1a3a5c !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-btn, .btn-add-room, .btn-add-em, .btn-x, .zip-btn { display: none !important; }
+  .type-toggle { display: none !important; }
+  .room-card, .card { page-break-inside: avoid; border: 1px solid #ccc; box-shadow: none; }
+  .results-bar, .em-hdr, .card-header, .room-hdr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sum-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .container { padding: 0; }
+  .empty { display: none; }
+  /* Keep the disclaimer on the printed/exported PDF report and let it break cleanly */
+  .disclaimer { page-break-inside: avoid; border-top: 1px solid #ccc; margin-top: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── Disclaimer / funding footer ── */
+.disclaimer { margin: 22px 0 12px; padding: 14px 16px; background: #f4f7fb; border: 1px solid #dde3ec; border-radius: 8px; font-size: 0.72rem; line-height: 1.55; color: #667; }
+.disclaimer h3 { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #556; margin-bottom: 6px; }
+.disclaimer p { margin-bottom: 8px; }
+.disclaimer p:last-child { margin-bottom: 0; }
+.disclaimer .funding { font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-text">
+    <h1>Heat Emitter Assessment Tool</h1>
+    <p>Applicable to fin tube baseboard, cast iron baseboard &amp; cast iron radiators. Check compatibility with condensing boiler &amp; heat pump!</p>
+  </div>
+  <button class="print-btn" onclick="window.print()">🖨 Print / Save PDF</button>
+</header>
+
+<div class="container">
+
+  <!-- ── System Settings ── -->
+  <div class="card">
+    <div class="card-header"><h2>System Settings</h2></div>
+    <div class="card-body">
+      <!-- Row 1: ZIP + scope -->
+      <div class="grid-3" style="margin-bottom:12px">
+        <div class="field span2">
+          <label>Home ZIP Code</label>
+          <div class="field-row">
+            <div class="field">
+              <input type="text" id="zip-input" placeholder="e.g. 60601" maxlength="5" oninput="this.value=this.value.replace(/\D/g,'')">
+              <div id="zip-fb"></div>
+            </div>
+            <button class="zip-btn" onclick="doZipLookup()">Look Up Design Temp</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Assessment Level</label>
+          <select id="scope-sel" onchange="onScopeChange()">
+            <option value="room">By Room</option>
+            <option value="floor">By Floor</option>
+            <option value="house">Whole House</option>
+          </select>
+        </div>
+      </div>
+      <!-- Row 2: temps + ΔT -->
+      <div class="grid-3">
+        <div class="field">
+          <label>Indoor Design Temp (°F)</label>
+          <input type="number" id="T_room" value="70" oninput="recalcAll()">
+        </div>
+        <div class="field">
+          <label>Outdoor Design Temp (°F)</label>
+          <input type="number" id="T_outdoor" value="10">
+        </div>
+        <div class="field">
+          <label>Supply-to-Return ΔT (°F)</label>
+          <input type="number" id="dT" value="20" oninput="recalcAll()">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Room cards ── -->
+  <div id="rooms-wrap">
+    <div class="empty" id="empty-msg">No entries yet. Click the button below to add one.</div>
+  </div>
+
+  <button class="btn-add-room" id="btn-add" onclick="addRoom()">＋ Add Room</button>
+
+  <!-- ── Summary ── -->
+  <div class="card" id="sum-card" style="display:none">
+    <div class="card-header"><h2>Summary</h2></div>
+    <div style="overflow-x:auto">
+      <table class="sum-table">
+        <thead>
+          <tr>
+            <th id="sum-col-lbl">Room</th>
+            <th>Heat Loss (BTU/hr)</th>
+            <th>Total Output @ 180°F (BTU/hr)</th>
+            <th>Oversizing</th>
+            <th>Req. Supply (°F)</th>
+            <th>Req. Return (°F)</th>
+            <th>Condensing Boiler</th>
+            <th>Heat Pump</th>
+          </tr>
+        </thead>
+        <tbody id="sum-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Disclaimer / funding footer ── -->
+  <div class="disclaimer">
+    <h3>Disclaimer</h3>
+    <p>This tool provides estimated heat-emitter output and indicative compatibility with condensing
+    boilers and air-to-water heat pumps for early screening purposes. Results are derived from published
+    manufacturer ratings, derived regression models, and simplifying assumptions, and are only as
+    reliable as the information entered. The contractor or user is solely responsible for the accuracy and
+    completeness of all inputs — including emitter type, length, flow rate, heat loss, design
+    temperatures, etc.</p>
+    <p>Actual performance may differ from these estimates due to emitter age and fouling, air and water
+    flow conditions, installation details, system controls, and building-specific factors. This tool does
+    not replace a room-by-room heat-loss (Manual&nbsp;J) calculation, professional engineering judgment,
+    or on-site verification, and no design or equipment-selection decision should be made on its output
+    alone.</p>
+    <p>Neither the United States Government nor any agency thereof, nor The Regents of the University of
+    California, nor any of their employees, makes any warranty, express or implied, or assumes any legal
+    liability or responsibility for the accuracy, completeness, or usefulness of any information provided
+    by this tool.</p>
+    <p class="funding">Development of this tool was supported by the U.S. Department of Energy and
+    implemented by Lawrence Berkeley National Laboratory.</p>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════════════
+
+// Fin-tube power-law regression. Coefficients C, n were derived from I=B=R data
+// certified at 65°F entering air; at runtime the same C, n are applied as
+// BTU/hr·ft = C × (AWT − T_room)^n, since C is the coefficient on ΔTⁿ and is
+// independent of the air-temperature reference (see spec §8a / §9).
+// Keyed by "pipeCode-gpm" where pipeCode: 0.5 | 0.75 | 1 | 1.25
+const FT_REG = {
+  '0.5-1':   { C: 1.083, n: 1.3240 },
+  '0.5-4':   { C: 1.132, n: 1.3262 },
+  '0.75-1':  { C: 1.108, n: 1.3550 },
+  '0.75-4':  { C: 1.193, n: 1.3502 },
+  '1-1':     { C: 1.168, n: 1.3582 },
+  '1-4':     { C: 1.320, n: 1.3423 },
+  '1.25-1':  { C: 1.254, n: 1.3380 },
+  '1.25-4':  { C: 1.284, n: 1.3366 },
+};
+
+const FT_PIPE_LABELS = { '0.5': '½"', '0.75': '¾"', '1': '1"', '1.25': '1¼"' };
+
+// Cast iron BASEBOARD power-law regression: applied as BTU/hr·ft = C × (AWT − T_room)^n
+// Keyed by GPM. Derived from I=B=R ratings (certified at 65°F entering air) for US
+// Boiler Baseray 9A + OCS Cast Baseboard (log-log OLS, R² = 0.996). See spec §8d / §9.
+const CIB_REG = {
+  '1': { C: 1.236, n: 1.2927 },
+  '4': { C: 1.297, n: 1.2944 },
+};
+
+// Cast iron RADIATORS (column/tube, free-standing sectional).
+// EDR per section is computed from a per-combination linear regression:
+//     EDR_per_section = a × height(in) + b
+// keyed by "style-count". Coefficients from OLS fits (R² 0.985–1.000) of the
+// standardized I=B=R / U.S. Boiler "Sizing Obsolete Radiation" tables,
+// cross-checked against the Columbia guide. See spec §8e.
+const CI_EDR_REG = {
+  'column-1': { a: 0.0852, b: -0.2363, r2: 0.997 },
+  'column-2': { a: 0.1181, b: -0.3998, r2: 0.997 },
+  'column-3': { a: 0.1333, b:  0.0608, r2: 0.985 },
+  'column-4': { a: 0.2572, b: -1.6748, r2: 0.999 },
+  'column-5': { a: 0.2804, b: -0.6963, r2: 0.990 },
+  'tube-3':   { a: 0.0999, b: -0.2595, r2: 0.997 },
+  'tube-4':   { a: 0.1128, b: -0.0855, r2: 0.993 },
+  'tube-5':   { a: 0.1326, b:  0.0125, r2: 0.996 },
+  'tube-6':   { a: 0.1667, b: -0.3333, r2: 1.000 },
+  'tube-7':   { a: 0.1897, b: -0.1722, r2: 0.998 },
+};
+
+// Valid vertical counts by style, and typical section pitch (in) for the
+// length→sections fallback.
+const CI_COUNTS = { column: [1,2,3,4,5], tube: [3,4,5,6,7] };
+const CI_PITCH  = { column: 2.5, tube: 1.75 };
+
+// Standard radiator heights (in) offered in the dropdown.
+const CI_HEIGHTS = [13,16,18,19,20,22,23,25,26,30,32,36,38,45];
+
+// EDR → BTU/hr per ft²: taken directly from the manufacturer's published
+// "Heat Emissions for Cast Iron Radiators" table (U.S. Boiler), which is linear in
+// average water temp: 150 @170°F, 170 @180°F, 240 @215°F (70°F room). No power law
+// needed — output per ft²-EDR = 2·(AWT − T_room) − 50 (generalized to design indoor
+// temp; = 2·AWT − 190 at the standard 70°F room). Matches the "×170 hot water /
+// ×240 steam" design-output rule on the Columbia EDR chart. See spec §6 / §8e.
+function ciBtuPerEdr(AWT, T_room) { return 2 * (AWT - T_room) - 50; }
+
+function edrPerSection(style, count, height) {
+  const reg = CI_EDR_REG[`${style}-${count}`];
+  if (!reg || !height) return null;
+  return Math.max(0, reg.a * height + reg.b);
+}
+function buildCiCountOptions(style) {
+  return CI_COUNTS[style].map(n =>
+    `<option value="${n}">${n} ${style === 'column' ? 'columns' : 'tubes'}</option>`).join('');
+}
+function buildCiHeightOptions() {
+  return CI_HEIGHTS.map(h => `<option value="${h}">${h}"</option>`).join('')
+    + `<option value="other">Other…</option>`;
+}
+
+// ASHRAE 99% HDT lookup — Appendix A of spec
+const ZIP_DB = [
+  {z:'99501',c:'Anchorage, AK',t:-18},{z:'99701',c:'Fairbanks, AK',t:-47},{z:'99801',c:'Juneau, AK',t:5},
+  {z:'35203',c:'Birmingham, AL',t:19},{z:'36104',c:'Montgomery, AL',t:25},{z:'36602',c:'Mobile, AL',t:27},{z:'35801',c:'Huntsville, AL',t:14},
+  {z:'72201',c:'Little Rock, AR',t:15},{z:'72901',c:'Fort Smith, AR',t:12},
+  {z:'85001',c:'Phoenix, AZ',t:34},{z:'85701',c:'Tucson, AZ',t:29},{z:'86001',c:'Flagstaff, AZ',t:2},
+  {z:'90001',c:'Los Angeles, CA',t:41},{z:'92101',c:'San Diego, CA',t:44},{z:'92501',c:'Riverside, CA',t:35},
+  {z:'93301',c:'Bakersfield, CA',t:31},{z:'93701',c:'Fresno, CA',t:29},{z:'94102',c:'San Francisco, CA',t:38},
+  {z:'94601',c:'Oakland, CA',t:36},{z:'95101',c:'San Jose, CA',t:33},{z:'95814',c:'Sacramento, CA',t:31},
+  {z:'80201',c:'Denver, CO',t:-1},{z:'80521',c:'Fort Collins, CO',t:-5},{z:'80901',c:'Colorado Springs, CO',t:-3},{z:'81501',c:'Grand Junction, CO',t:8},
+  {z:'06101',c:'Hartford, CT',t:6},{z:'06510',c:'New Haven, CT',t:9},{z:'06901',c:'Stamford, CT',t:12},
+  {z:'20001',c:'Washington, DC',t:17},{z:'19801',c:'Wilmington, DE',t:14},
+  {z:'32201',c:'Jacksonville, FL',t:32},{z:'32301',c:'Tallahassee, FL',t:28},{z:'32801',c:'Orlando, FL',t:38},
+  {z:'33101',c:'Miami, FL',t:47},{z:'33401',c:'West Palm Beach, FL',t:48},{z:'33601',c:'Tampa, FL',t:40},
+  {z:'30301',c:'Atlanta, GA',t:22},{z:'30901',c:'Augusta, GA',t:23},{z:'31401',c:'Savannah, GA',t:27},{z:'31901',c:'Columbus, GA',t:24},
+  {z:'96801',c:'Honolulu, HI',t:63},
+  {z:'50301',c:'Des Moines, IA',t:-7},{z:'51101',c:'Sioux City, IA',t:-8},{z:'52401',c:'Cedar Rapids, IA',t:-10},{z:'52801',c:'Davenport, IA',t:-5},
+  {z:'83401',c:'Idaho Falls, ID',t:-10},{z:'83701',c:'Boise, ID',t:10},
+  {z:'60601',c:'Chicago, IL',t:-4},{z:'61601',c:'Peoria, IL',t:-2},{z:'61801',c:'Champaign, IL',t:-2},{z:'62701',c:'Springfield, IL',t:2},
+  {z:'46201',c:'Indianapolis, IN',t:2},{z:'46801',c:'Fort Wayne, IN',t:-2},{z:'47901',c:'Lafayette, IN',t:0},
+  {z:'66101',c:'Kansas City, KS',t:4},{z:'66601',c:'Topeka, KS',t:2},{z:'67201',c:'Wichita, KS',t:5},
+  {z:'40201',c:'Louisville, KY',t:10},{z:'40501',c:'Lexington, KY',t:8},
+  {z:'70112',c:'New Orleans, LA',t:33},{z:'70801',c:'Baton Rouge, LA',t:28},{z:'71101',c:'Shreveport, LA',t:22},
+  {z:'02101',c:'Boston, MA',t:9},{z:'01101',c:'Springfield, MA',t:4},{z:'02601',c:'Hyannis, MA',t:14},
+  {z:'21201',c:'Baltimore, MD',t:13},{z:'20601',c:'Waldorf, MD',t:16},
+  {z:'04101',c:'Portland, ME',t:-5},{z:'04401',c:'Bangor, ME',t:-11},
+  {z:'48201',c:'Detroit, MI',t:6},{z:'48601',c:'Saginaw, MI',t:1},{z:'49501',c:'Grand Rapids, MI',t:5},{z:'49801',c:'Iron Mountain, MI',t:-15},
+  {z:'55401',c:'Minneapolis, MN',t:-16},{z:'55801',c:'Duluth, MN',t:-21},{z:'55901',c:'Rochester, MN',t:-17},
+  {z:'63101',c:'St. Louis, MO',t:6},{z:'64101',c:'Kansas City, MO',t:4},{z:'65201',c:'Columbia, MO',t:4},{z:'65801',c:'Springfield, MO',t:8},
+  {z:'39201',c:'Jackson, MS',t:21},{z:'39501',c:'Gulfport, MS',t:28},
+  {z:'59101',c:'Billings, MT',t:-10},{z:'59401',c:'Great Falls, MT',t:-20},{z:'59601',c:'Helena, MT',t:-21},{z:'59801',c:'Missoula, MT',t:-7},
+  {z:'28201',c:'Charlotte, NC',t:22},{z:'27401',c:'Greensboro, NC',t:18},{z:'27601',c:'Raleigh, NC',t:20},{z:'28801',c:'Asheville, NC',t:13},
+  {z:'58101',c:'Fargo, ND',t:-24},{z:'58501',c:'Bismarck, ND',t:-23},
+  {z:'68101',c:'Omaha, NE',t:-3},{z:'68501',c:'Lincoln, NE',t:-4},
+  {z:'03101',c:'Manchester, NH',t:-3},{z:'03301',c:'Concord, NH',t:-9},
+  {z:'07101',c:'Newark, NJ',t:14},{z:'07601',c:'Hackensack, NJ',t:13},{z:'08101',c:'Camden, NJ',t:14},
+  {z:'87101',c:'Albuquerque, NM',t:16},{z:'87501',c:'Santa Fe, NM',t:10},
+  {z:'89101',c:'Las Vegas, NV',t:28},{z:'89501',c:'Reno, NV',t:15},
+  {z:'10001',c:'New York, NY',t:15},{z:'12201',c:'Albany, NY',t:1},{z:'13201',c:'Syracuse, NY',t:2},{z:'14201',c:'Buffalo, NY',t:6},{z:'14601',c:'Rochester, NY',t:5},
+  {z:'43201',c:'Columbus, OH',t:6},{z:'43601',c:'Toledo, OH',t:4},{z:'44101',c:'Cleveland, OH',t:5},{z:'44501',c:'Youngstown, OH',t:5},{z:'45201',c:'Cincinnati, OH',t:9},
+  {z:'73101',c:'Oklahoma City, OK',t:13},{z:'74101',c:'Tulsa, OK',t:13},
+  {z:'97201',c:'Portland, OR',t:24},{z:'97401',c:'Eugene, OR',t:22},{z:'97701',c:'Bend, OR',t:5},
+  {z:'15201',c:'Pittsburgh, PA',t:7},{z:'17101',c:'Harrisburg, PA',t:11},{z:'18501',c:'Scranton, PA',t:5},{z:'19101',c:'Philadelphia, PA',t:14},
+  {z:'02901',c:'Providence, RI',t:9},
+  {z:'29201',c:'Columbia, SC',t:24},{z:'29401',c:'Charleston, SC',t:28},
+  {z:'57101',c:'Sioux Falls, SD',t:-14},{z:'57501',c:'Pierre, SD',t:-16},
+  {z:'37201',c:'Nashville, TN',t:14},{z:'37401',c:'Chattanooga, TN',t:17},{z:'37901',c:'Knoxville, TN',t:13},{z:'38101',c:'Memphis, TN',t:18},
+  {z:'75201',c:'Dallas, TX',t:22},{z:'76101',c:'Fort Worth, TX',t:22},{z:'77001',c:'Houston, TX',t:28},
+  {z:'78201',c:'San Antonio, TX',t:29},{z:'78701',c:'Austin, TX',t:28},{z:'79901',c:'El Paso, TX',t:24},
+  {z:'84101',c:'Salt Lake City, UT',t:13},{z:'84401',c:'Ogden, UT',t:10},
+  {z:'22201',c:'Arlington, VA',t:16},{z:'23201',c:'Richmond, VA',t:16},{z:'23501',c:'Norfolk, VA',t:22},{z:'24001',c:'Roanoke, VA',t:12},
+  {z:'05401',c:'Burlington, VT',t:-12},{z:'05601',c:'Montpelier, VT',t:-15},
+  {z:'98101',c:'Seattle, WA',t:27},{z:'98401',c:'Tacoma, WA',t:24},{z:'99201',c:'Spokane, WA',t:2},
+  {z:'53201',c:'Milwaukee, WI',t:-6},{z:'53701',c:'Madison, WI',t:-9},{z:'54601',c:'La Crosse, WI',t:-14},
+  {z:'25301',c:'Charleston, WV',t:11},
+  {z:'82001',c:'Cheyenne, WY',t:-6},{z:'82501',c:'Riverton, WY',t:-20},
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let roomIdCounter = 0;   // unique internal IDs only — never resets
+let emitterIdCounter = 0;
+const rooms = {};        // roomId → { emitters: { emitterId → { type } } }
+
+// ══════════════════════════════════════════════════════
+//  ZIP LOOKUP
+// ══════════════════════════════════════════════════════
+function doZipLookup() {
+  const raw = document.getElementById('zip-input').value.trim();
+  const fb  = document.getElementById('zip-fb');
+  if (raw.length < 5) { fb.className = 'zip-err'; fb.textContent = 'Enter a 5-digit ZIP code.'; return; }
+  const num = parseInt(raw);
+  let best = null, bestD = Infinity;
+  for (const e of ZIP_DB) {
+    const d = Math.abs(parseInt(e.z) - num);
+    if (d < bestD) { bestD = d; best = e; }
+  }
+  if (best && bestD < 3000) {
+    document.getElementById('T_outdoor').value = best.t;
+    fb.className = 'zip-ok';
+    fb.textContent = `✓ ${best.c} — ASHRAE 99% HDT: ${best.t}°F`;
+    recalcAll();
+  } else {
+    fb.className = 'zip-err';
+    fb.textContent = 'ZIP not found — enter outdoor design temp manually.';
+  }
+}
+document.addEventListener('DOMContentLoaded', () =>
+  document.getElementById('zip-input').addEventListener('keydown', e => { if (e.key === 'Enter') doZipLookup(); })
+);
+
+// ══════════════════════════════════════════════════════
+//  SCOPE
+// ══════════════════════════════════════════════════════
+function scopeLabel() {
+  const v = document.getElementById('scope-sel').value;
+  return v === 'floor' ? 'Floor' : v === 'house' ? 'Building' : 'Room';
+}
+
+function onScopeChange() {
+  const lbl = scopeLabel();
+  document.getElementById('btn-add').textContent = `＋ Add ${lbl}`;
+  document.getElementById('sum-col-lbl').textContent = lbl;
+  clearAllRooms();
+}
+
+function clearAllRooms() {
+  Object.keys(rooms).forEach(id => { document.getElementById(`room-${id}`)?.remove(); delete rooms[id]; });
+  if (!document.getElementById('empty-msg')) {
+    const m = document.createElement('div');
+    m.className = 'empty'; m.id = 'empty-msg';
+    m.textContent = 'No entries yet. Click the button below to add one.';
+    document.getElementById('rooms-wrap').appendChild(m);
+  }
+  updateSummary();
+}
+
+// ══════════════════════════════════════════════════════
+//  ROOM ADD / REMOVE
+// ══════════════════════════════════════════════════════
+function addRoom() {
+  const id = ++roomIdCounter;
+  // Display number = current count + 1 (before adding)
+  const displayNum = Object.keys(rooms).length + 1;
+  rooms[id] = { emitters: {} };
+
+  document.getElementById('empty-msg')?.remove();
+
+  const card = document.createElement('div');
+  card.className = 'room-card';
+  card.id = `room-${id}`;
+  card.innerHTML = `
+    <div class="room-hdr">
+      <input class="room-name" type="text" value="${scopeLabel()} ${displayNum}" oninput="updateSummary()">
+      <button class="btn-x" onclick="removeRoom(${id})" title="Remove">✕</button>
+    </div>
+    <div class="room-hl">
+      <div class="field">
+        <label>Heat Loss (BTU/hr)</label>
+        <input type="number" id="r${id}-hl" placeholder="e.g. 8000" min="0" oninput="recalcRoom(${id})">
+      </div>
+    </div>
+    <div class="emitter-list" id="r${id}-emitters"></div>
+    <button class="btn-add-em" onclick="addEmitter(${id})">＋ Add Emitter</button>
+    <div class="results-bar" id="r${id}-rbar">
+      <div class="res-item">
+        <div class="res-lbl">Total Output @ 180°F</div>
+        <div class="res-val" id="r${id}-out">—</div>
+        <div class="res-sub">BTU/hr</div>
+      </div>
+      <div class="res-item">
+        <div class="res-lbl">Oversizing</div>
+        <div class="res-val" id="r${id}-ratio">—</div>
+        <div class="res-sub" id="r${id}-rsub"></div>
+      </div>
+      <div class="res-item">
+        <div class="res-lbl">Req. Supply Temp</div>
+        <div class="res-val" id="r${id}-supply">—</div>
+        <div class="res-sub" id="r${id}-return"></div>
+      </div>
+      <div class="res-item">
+        <div class="res-lbl">Compatibility</div>
+        <div class="compat-badges" id="r${id}-compat"></div>
+      </div>
+    </div>
+  `;
+  document.getElementById('rooms-wrap').appendChild(card);
+  addEmitter(id);
+}
+
+function removeRoom(id) {
+  document.getElementById(`room-${id}`)?.remove();
+  delete rooms[id];
+  if (!Object.keys(rooms).length) {
+    const m = document.createElement('div');
+    m.className = 'empty'; m.id = 'empty-msg';
+    m.textContent = 'No entries yet. Click the button below to add one.';
+    document.getElementById('rooms-wrap').appendChild(m);
+  }
+  updateSummary();
+}
+
+// ══════════════════════════════════════════════════════
+//  EMITTER ADD / REMOVE
+// ══════════════════════════════════════════════════════
+function addEmitter(roomId) {
+  const eid = ++emitterIdCounter;
+  rooms[roomId].emitters[eid] = { type: 'fintube' };
+
+  const ciHeightOpts = buildCiHeightOptions();
+  const ciCountOpts  = buildCiCountOptions('tube');
+
+  const div = document.createElement('div');
+  div.className = 'em-card';
+  div.id = `em-${eid}`;
+  div.innerHTML = `
+    <div class="em-hdr">
+      <span class="em-lbl">Emitter</span>
+      <div class="type-toggle">
+        <button id="ebt-ft-${eid}" class="active" onclick="setEmType(${roomId},${eid},'fintube')">Fin Tube</button>
+        <button id="ebt-cib-${eid}" onclick="setEmType(${roomId},${eid},'cib')">Cast Iron Baseboard</button>
+        <button id="ebt-ci-${eid}" onclick="setEmType(${roomId},${eid},'castiron')">Cast Iron Radiator</button>
+      </div>
+      <button class="btn-x" style="margin-left:6px" onclick="removeEmitter(${roomId},${eid})">✕</button>
+    </div>
+
+    <!-- Fin Tube -->
+    <div class="em-body" id="eft-${eid}">
+      <div class="field">
+        <label>Pipe Size</label>
+        <select id="eft-pipe-${eid}" onchange="updateFtFormula(${roomId},${eid}); recalcRoom(${roomId})">
+          <option value="0.5">½" copper</option>
+          <option value="0.75" selected>¾" copper</option>
+          <option value="1">1" copper</option>
+          <option value="1.25">1¼" copper</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Flow Rate</label>
+        <select id="eft-gpm-${eid}" onchange="updateFtFormula(${roomId},${eid}); recalcRoom(${roomId})">
+          <option value="1" selected>1 GPM (500 lb/hr)</option>
+          <option value="4">4 GPM (2000 lb/hr)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Element Length (ft)</label>
+        <input type="number" id="eft-len-${eid}" placeholder="e.g. 12" min="0" step="0.5" oninput="updateFtFormula(${roomId},${eid}); recalcRoom(${roomId})">
+      </div>
+      <div class="field span3">
+        <label>Power-Law Model &amp; Reference Capacity</label>
+        <div class="formula-box" id="eft-formula-${eid}">
+          Select pipe size and flow rate above.
+        </div>
+      </div>
+    </div>
+
+    <!-- Cast Iron Baseboard (length-based power-law) -->
+    <div class="em-body" id="ecib-${eid}" style="display:none">
+      <div class="field">
+        <label>Flow Rate</label>
+        <select id="ecib-gpm-${eid}" onchange="updateCibFormula(${roomId},${eid}); recalcRoom(${roomId})">
+          <option value="1" selected>1 GPM (500 lb/hr)</option>
+          <option value="4">4 GPM (2000 lb/hr)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Element Length (ft)</label>
+        <input type="number" id="ecib-len-${eid}" placeholder="e.g. 8" min="0" step="0.5" oninput="updateCibFormula(${roomId},${eid}); recalcRoom(${roomId})">
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <div class="formula-box" style="font-size:0.72rem">Cast iron baseboard (e.g. Baseray). No pipe size needed.</div>
+      </div>
+      <div class="field span3">
+        <label>Power-Law Model &amp; Reference Capacity</label>
+        <div class="formula-box" id="ecib-formula-${eid}">
+          Select flow rate above.
+        </div>
+      </div>
+    </div>
+
+    <!-- Cast Iron Radiator (column/tube, geometry regression) -->
+    <div class="em-body" id="eci-${eid}" style="display:none">
+      <div class="field">
+        <label>Vertical Style</label>
+        <select id="eci-style-${eid}" onchange="syncCiStyle(${eid}); updateCiFormula(${eid}); recalcRoom(${roomId})">
+          <option value="tube" selected>Tube — slim verticals (~1½")</option>
+          <option value="column">Column — fat verticals (~2½")</option>
+        </select>
+        <div class="ci-hint">Look at the end of one section: slim pipes = tube (newer); chunky ~2½" columns = column (older).</div>
+      </div>
+      <div class="field">
+        <label>Verticals per Section</label>
+        <select id="eci-count-${eid}" onchange="updateCiFormula(${eid}); recalcRoom(${roomId})">${ciCountOpts}</select>
+        <div class="ci-hint">Count the vertical tubes/columns across one end section.</div>
+      </div>
+      <div class="field">
+        <label>Height (in)</label>
+        <select id="eci-height-${eid}" onchange="syncCiHeight(${eid}); updateCiFormula(${eid}); recalcRoom(${roomId})">${ciHeightOpts}</select>
+        <input type="number" id="eci-height-other-${eid}" placeholder="height (in)" min="8" step="0.5" style="display:none;margin-top:5px" oninput="updateCiFormula(${eid}); recalcRoom(${roomId})">
+        <div class="ci-hint">Overall radiator height, floor to top.</div>
+      </div>
+      <div class="field">
+        <label>Number of Sections</label>
+        <input type="number" id="eci-sec-${eid}" placeholder="e.g. 10" min="1" step="1" oninput="recalcRoom(${roomId})">
+        <div class="ci-hint">Count the vertical "slices" along the length. <a href="#" onclick="toggleCiLen(${eid});return false;">Use length instead</a></div>
+        <div id="eci-lenwrap-${eid}" style="display:none;margin-top:5px">
+          <input type="number" id="eci-len-${eid}" placeholder="length (in)" min="0" step="0.5" oninput="syncCiLen(${eid}); recalcRoom(${roomId})">
+          <div class="ci-hint">Sections ≈ length ÷ pitch (±10%).</div>
+        </div>
+      </div>
+      <div class="field span3">
+        <label>EDR &amp; Model</label>
+        <div class="formula-box" id="eci-formula-${eid}">Select style, verticals and height above.</div>
+      </div>
+    </div>
+  `;
+  document.getElementById(`r${roomId}-emitters`).appendChild(div);
+  updateCiFormula(eid);
+  updateFtFormula(roomId, eid);
+  updateCibFormula(roomId, eid);
+  recalcRoom(roomId);
+}
+
+function removeEmitter(roomId, eid) {
+  document.getElementById(`em-${eid}`)?.remove();
+  delete rooms[roomId].emitters[eid];
+  recalcRoom(roomId);
+}
+
+function setEmType(roomId, eid, type) {
+  rooms[roomId].emitters[eid].type = type;
+  document.getElementById(`ebt-ft-${eid}`).classList.toggle('active', type === 'fintube');
+  document.getElementById(`ebt-cib-${eid}`).classList.toggle('active', type === 'cib');
+  document.getElementById(`ebt-ci-${eid}`).classList.toggle('active', type === 'castiron');
+  document.getElementById(`eft-${eid}`).style.display  = type === 'fintube'  ? '' : 'none';
+  document.getElementById(`ecib-${eid}`).style.display = type === 'cib'      ? '' : 'none';
+  document.getElementById(`eci-${eid}`).style.display  = type === 'castiron' ? '' : 'none';
+  recalcRoom(roomId);
+}
+
+// ── Cast iron radiator (column/tube geometry) helpers ──
+function ciStyle(eid)  { return document.getElementById(`eci-style-${eid}`)?.value || 'tube'; }
+function ciCount(eid)  { return parseInt(document.getElementById(`eci-count-${eid}`)?.value) || 0; }
+function ciHeight(eid) {
+  const sel = document.getElementById(`eci-height-${eid}`)?.value;
+  if (sel === 'other') return parseFloat(document.getElementById(`eci-height-other-${eid}`)?.value) || 0;
+  return parseFloat(sel) || 0;
+}
+function ciSections(eid) { return parseFloat(document.getElementById(`eci-sec-${eid}`)?.value) || 0; }
+
+// Repopulate the verticals-per-section options when style changes.
+function syncCiStyle(eid) {
+  const style = ciStyle(eid);
+  const sel = document.getElementById(`eci-count-${eid}`);
+  const prev = parseInt(sel.value);
+  sel.innerHTML = buildCiCountOptions(style);
+  const counts = CI_COUNTS[style];
+  sel.value = counts.includes(prev) ? prev : counts[0];
+}
+// Show manual height box when "Other…" selected.
+function syncCiHeight(eid) {
+  const other = document.getElementById(`eci-height-${eid}`).value === 'other';
+  document.getElementById(`eci-height-other-${eid}`).style.display = other ? '' : 'none';
+}
+// Length↔sections fallback.
+function toggleCiLen(eid) {
+  const w = document.getElementById(`eci-lenwrap-${eid}`);
+  w.style.display = w.style.display === 'none' ? '' : 'none';
+}
+function syncCiLen(eid) {
+  const len = parseFloat(document.getElementById(`eci-len-${eid}`)?.value) || 0;
+  const pitch = CI_PITCH[ciStyle(eid)];
+  if (len > 0) document.getElementById(`eci-sec-${eid}`).value = Math.max(1, Math.round(len / pitch));
+  updateCiFormula(eid);
+}
+
+// EDR & model display for the cast iron radiator card.
+function updateCiFormula(eid) {
+  const box = document.getElementById(`eci-formula-${eid}`);
+  if (!box) return;
+  const style = ciStyle(eid), count = ciCount(eid);
+  const reg = CI_EDR_REG[`${style}-${count}`];
+  if (!reg) { box.textContent = 'Select style and verticals above.'; return; }
+  const sign = reg.b >= 0 ? '+' : '−';
+  // Show only the EDR-per-section model (no input-dependent output preview).
+  box.innerHTML = `<div>EDR/section = ${reg.a.toFixed(4)}·H ${sign} ${Math.abs(reg.b).toFixed(3)} ft²/section (R²=${reg.r2.toFixed(3)})</div>`
+    + `<div class="ci-hint" style="margin-top:2px">H = height (in). Output = total EDR × (2·AWT − 190) BTU/hr [70°F room].</div>`;
+}
+
+// ── Fin tube formula display ──
+function updateFtFormula(roomId, eid) {
+  const pipe = document.getElementById(`eft-pipe-${eid}`)?.value;
+  const gpm  = document.getElementById(`eft-gpm-${eid}`)?.value;
+  const len  = parseFloat(document.getElementById(`eft-len-${eid}`)?.value) || 0;
+  const box  = document.getElementById(`eft-formula-${eid}`);
+  if (!box) return;
+
+  const key = `${pipe}-${gpm}`;
+  const reg = FT_REG[key];
+  if (!reg) return;
+
+  const { C, n } = reg;
+  const pipeLabel = FT_PIPE_LABELS[pipe] || pipe + '"';
+  const T_room = parseFloat(document.getElementById('T_room')?.value) || 70;
+  const formulaStr = `BTU/hr·ft = ${C.toFixed(3)} × (AWT − ${T_room})^${n.toFixed(4)}`;
+
+  // Reference capacity at 180°F supply
+  const dT    = parseFloat(document.getElementById('dT')?.value) || 20;
+  const AWT   = 180 - dT / 2;
+  const dtEm  = AWT - T_room;
+  const perFt = dtEm > 0 ? C * Math.pow(dtEm, n) : 0;
+  const refCap = len > 0 ? Math.round(perFt * len) : null;
+
+  box.innerHTML = `<div>${formulaStr}</div>` +
+    (refCap !== null
+      ? `<div class="ref-cap">Capacity @ 180°F supply: ${refCap.toLocaleString()} BTU/hr (${len} ft)</div>`
+      : `<div class="ref-cap">Enter length to see capacity @ 180°F supply.</div>`);
+}
+
+// ── Cast iron baseboard formula display ──
+function updateCibFormula(roomId, eid) {
+  const gpm = document.getElementById(`ecib-gpm-${eid}`)?.value;
+  const len = parseFloat(document.getElementById(`ecib-len-${eid}`)?.value) || 0;
+  const box = document.getElementById(`ecib-formula-${eid}`);
+  if (!box) return;
+  const reg = CIB_REG[gpm];
+  if (!reg) return;
+  const { C, n } = reg;
+  const T_room = parseFloat(document.getElementById('T_room')?.value) || 70;
+  const formulaStr = `BTU/hr·ft = ${C.toFixed(3)} × (AWT − ${T_room})^${n.toFixed(4)}`;
+  const dT    = parseFloat(document.getElementById('dT')?.value) || 20;
+  const AWT   = 180 - dT / 2;
+  const dtEm  = AWT - T_room;
+  const perFt = dtEm > 0 ? C * Math.pow(dtEm, n) : 0;
+  const refCap = len > 0 ? Math.round(perFt * len) : null;
+  box.innerHTML = `<div>${formulaStr}</div>` +
+    (refCap !== null
+      ? `<div class="ref-cap">Capacity @ 180°F supply: ${refCap.toLocaleString()} BTU/hr (${len} ft)</div>`
+      : `<div class="ref-cap">Enter length to see capacity @ 180°F supply.</div>`);
+}
+
+// ══════════════════════════════════════════════════════
+//  CALCULATIONS
+// ══════════════════════════════════════════════════════
+function cibOutput(eid, T_supply, T_room, dT) {
+  const gpm = document.getElementById(`ecib-gpm-${eid}`)?.value;
+  const len = parseFloat(document.getElementById(`ecib-len-${eid}`)?.value) || 0;
+  if (!gpm || len <= 0) return 0;
+  const reg = CIB_REG[gpm];
+  if (!reg) return 0;
+  const AWT  = T_supply - dT / 2;
+  const dtEm = AWT - T_room;   // driving ΔT referenced to design indoor temp (was hardcoded 65)
+  if (dtEm <= 0) return 0;
+  return reg.C * Math.pow(dtEm, reg.n) * len;
+}
+
+function ftOutput(eid, T_supply, T_room, dT) {
+  const pipe = document.getElementById(`eft-pipe-${eid}`)?.value;
+  const gpm  = document.getElementById(`eft-gpm-${eid}`)?.value;
+  const len  = parseFloat(document.getElementById(`eft-len-${eid}`)?.value) || 0;
+  if (!pipe || !gpm || len <= 0) return 0;
+  const reg = FT_REG[`${pipe}-${gpm}`];
+  if (!reg) return 0;
+  const AWT  = T_supply - dT / 2;
+  const dtEm = AWT - T_room;   // driving ΔT referenced to design indoor temp (was hardcoded 65)
+  if (dtEm <= 0) return 0;
+  return reg.C * Math.pow(dtEm, reg.n) * len;
+}
+
+function ciOutput(eid, T_supply, T_room, dT) {
+  // EDR/section from the geometry regression (style × count × height); × sections.
+  const edrSec = edrPerSection(ciStyle(eid), ciCount(eid), ciHeight(eid));
+  const secs   = ciSections(eid);
+  if (!edrSec || secs <= 0) return 0;
+  const AWT = T_supply - dT / 2;   // average water temp (consistent with all emitters)
+  const perEDR = ciBtuPerEdr(AWT, T_room);   // manufacturer table, linear in AWT
+  if (perEDR <= 0) return 0;
+  return edrSec * secs * perEDR;
+}
+
+function emOutput(eid, e, T_supply, T_room, dT) {
+  if (e.type === 'fintube') return ftOutput(eid, T_supply, T_room, dT);
+  if (e.type === 'cib')     return cibOutput(eid, T_supply, T_room, dT);
+  return ciOutput(eid, T_supply, T_room, dT);
+}
+
+function totalOutput(roomId, T_supply, T_room, dT) {
+  return Object.entries(rooms[roomId].emitters).reduce((sum, [eid, e]) =>
+    sum + emOutput(eid, e, T_supply, T_room, dT), 0);
+}
+
+function maxOutput(roomId, T_room, dT) {
+  // Reference at 180°F supply (§6 Step 2)
+  return totalOutput(roomId, 180, T_room, dT);
+}
+
+function bisect(roomId, heatLoss, T_room, dT) {
+  if (totalOutput(roomId, 250, T_room, dT) < heatLoss) return null;
+  let lo = T_room + 1, hi = 250;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    totalOutput(roomId, mid, T_room, dT) < heatLoss ? (lo = mid) : (hi = mid);
+    if (hi - lo < 0.05) break;
+  }
+  return (lo + hi) / 2;
+}
+
+function recalcRoom(id) {
+  const T_room = parseFloat(document.getElementById('T_room').value) || 70;
+  const dT     = parseFloat(document.getElementById('dT').value)     || 20;
+  const hl     = parseFloat(document.getElementById(`r${id}-hl`)?.value);
+
+  const clear = () => {
+    document.getElementById(`r${id}-out`).textContent    = '—';
+    document.getElementById(`r${id}-ratio`).textContent  = '—';
+    document.getElementById(`r${id}-rsub`).textContent   = '';
+    document.getElementById(`r${id}-supply`).textContent = '—';
+    document.getElementById(`r${id}-return`).textContent = '';
+    document.getElementById(`r${id}-compat`).innerHTML   = '';
+    if (rooms[id]) rooms[id].result = null;
+    updateSummary();
+  };
+
+  if (!rooms[id] || !hl || hl <= 0) return clear();
+  if (!Object.keys(rooms[id].emitters).length) return clear();
+
+  const maxOut = maxOutput(id, T_room, dT);
+  if (!maxOut) return clear();
+
+  const oversizing = maxOut / hl;
+  const ratioSub = oversizing < 1 ? '⚠ Undersized' : oversizing < 1.3 ? 'Well matched' : 'Oversized';
+
+  const T_supply_raw = bisect(id, hl, T_room, dT);
+  let supplyText, returnText, supplyVal = null;
+
+  if (!T_supply_raw) {
+    supplyText = '> 250°F';
+    returnText = 'Cannot meet load';
+  } else {
+    supplyVal  = Math.round(T_supply_raw * 10) / 10;
+    supplyText = supplyVal + '°F';
+    returnText = 'Return: ' + Math.round(supplyVal - dT) + '°F';
+  }
+
+  // Condensing boiler decision
+  const T_ret = supplyVal ? supplyVal - dT : null;
+  let cbLabel, cbClass;
+  if (!T_ret)             { cbLabel = '—';             cbClass = 'bg-yellow'; }
+  else if (T_ret < 130)   { cbLabel = 'Condensing ✓';  cbClass = 'bg-green'; }
+  else if (T_ret <= 140)  { cbLabel = 'Marginal';       cbClass = 'bg-yellow'; }
+  else                    { cbLabel = 'Not condensing'; cbClass = 'bg-yellow'; }
+
+  // Heat pump decision
+  let hpLabel, hpClass;
+  if (!supplyVal)             { hpLabel = '—';              hpClass = 'bg-yellow'; }
+  else if (supplyVal <= 110)  { hpLabel = 'HP: Excellent';  hpClass = 'bg-green'; }
+  else if (supplyVal <= 120)  { hpLabel = 'HP: Good';       hpClass = 'bg-green'; }
+  else if (supplyVal <= 130)  { hpLabel = 'HP: Marginal';   hpClass = 'bg-yellow'; }
+  else if (supplyVal <= 140)  { hpLabel = 'HP: Limited';    hpClass = 'bg-orange'; }
+  else                        { hpLabel = 'HP: Two-stage?'; hpClass = 'bg-orange'; }
+
+  document.getElementById(`r${id}-out`).textContent    = Math.round(maxOut).toLocaleString();
+  document.getElementById(`r${id}-ratio`).textContent  = oversizing.toFixed(2) + '×';
+  document.getElementById(`r${id}-rsub`).textContent   = ratioSub;
+  document.getElementById(`r${id}-supply`).textContent = supplyText;
+  document.getElementById(`r${id}-return`).textContent = returnText;
+  document.getElementById(`r${id}-compat`).innerHTML   = `
+    <span class="badge ${cbClass}">${cbLabel}</span>
+    <span class="badge ${hpClass}">${hpLabel}</span>
+  `;
+
+  const nameEl = document.getElementById(`room-${id}`)?.querySelector('.room-name');
+  rooms[id].result = {
+    name: nameEl ? nameEl.value.trim() || `${scopeLabel()} ${id}` : '',
+    hl, maxOut: Math.round(maxOut), oversizing,
+    supply: supplyText, ret: returnText,
+    cbLabel, cbClass, hpLabel, hpClass
+  };
+  updateSummary();
+}
+
+function recalcAll() {
+  // Also refresh formula boxes when ΔT changes
+  Object.entries(rooms).forEach(([id]) => {
+    Object.entries(rooms[id].emitters).forEach(([eid, e]) => {
+      if (e.type === 'fintube') updateFtFormula(parseInt(id), parseInt(eid));
+      if (e.type === 'cib')     updateCibFormula(parseInt(id), parseInt(eid));
+      if (e.type === 'castiron') updateCiFormula(parseInt(eid));
+    });
+    recalcRoom(parseInt(id));
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  SUMMARY
+// ══════════════════════════════════════════════════════
+function updateSummary() {
+  const rows = Object.entries(rooms)
+    .filter(([, r]) => r.result)
+    .map(([id, r]) => {
+      const nameEl = document.getElementById(`room-${id}`)?.querySelector('.room-name');
+      const name = nameEl ? nameEl.value.trim() || r.result.name : r.result.name;
+      return { ...r.result, name };
+    });
+
+  document.getElementById('sum-card').style.display = rows.length ? '' : 'none';
+  document.getElementById('sum-body').innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.hl.toLocaleString()}</td>
+      <td>${r.maxOut.toLocaleString()}</td>
+      <td>${r.oversizing.toFixed(2)}×</td>
+      <td>${r.supply}</td>
+      <td>${r.ret.replace('Return: ','')}</td>
+      <td><span class="badge ${r.cbClass}">${r.cbLabel}</span></td>
+      <td><span class="badge ${r.hpClass}">${r.hpLabel}</span></td>
+    </tr>
+  `).join('');
+}
+</script>
+</body>
+</html>
