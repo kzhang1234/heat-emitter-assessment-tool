@@ -33,6 +33,7 @@ header {
 }
 .header-inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
 .header-text h1 { font-size: 0.92rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink); }
+.header-text h1 .beta-tag { font-weight: 500; color: var(--ink-faint); text-transform: none; letter-spacing: 0.4px; margin-left: 4px; }
 .lead-text { max-width: 680px; margin: 0 auto 8px; padding: 0 4px; font-size: 0.95rem; color: var(--ink-soft); line-height: 1.6; }
 .print-btn {
   background: transparent; color: var(--ink); border: none; padding: 6px 2px;
@@ -164,6 +165,49 @@ header {
 .disclaimer p { margin-bottom: 10px; }
 .disclaimer p:last-child { margin-bottom: 0; }
 .disclaimer .funding { font-style: italic; color: var(--ink-faint); }
+
+/* ── Mobile responsive patch (≤640px) ── */
+@media (max-width: 640px) {
+  .container { padding: 24px 16px 40px; }
+  .card-body { padding: 4px 16px 20px; }
+  .card-header { padding: 16px 16px 12px; }
+
+  /* Collapse every fixed multi-column grid to a single column */
+  .grid-3, .grid-4, .em-body { grid-template-columns: 1fr; gap: 12px; }
+  .span2, .span3 { grid-column: span 1; }
+  .room-hl .field { max-width: none; }
+
+  /* Stack the ZIP input + lookup button instead of squeezing them side by side */
+  .field-row { flex-direction: column; align-items: stretch; }
+  .zip-btn { height: 44px; }
+
+  /* Prevent iOS Safari's auto-zoom-on-focus (triggers below 16px) */
+  .field input, .field select, .field-row input { font-size: 16px; }
+
+  /* Emitter type selector: stack instead of squeezing 3 labels into one row */
+  .type-toggle { flex-direction: column; border-radius: 10px; }
+  .type-toggle button { padding: 11px 10px; }
+  .type-toggle button + button { border-left: none; border-top: 1px solid var(--line); }
+
+  /* Results: 2×2 grid instead of 1×4, with touch-friendly spacing */
+  .results-bar { grid-template-columns: repeat(2, 1fr); row-gap: 18px; padding: 16px 18px; }
+  .res-item:nth-child(2n) { border-left: 1px solid var(--line); }
+  .res-item:nth-child(2n+1) { border-left: none; }
+  .res-item:nth-child(n+3) { border-top: 1px solid var(--line); padding-top: 14px; }
+
+  /* Enlarge icon-only tap targets to ~40px */
+  .btn-x { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .room-hdr, .em-hdr { padding: 14px 16px; }
+  .emitter-list { margin: 14px 16px 0; }
+  .em-body { padding: 14px; }
+
+  /* Full-width primary actions are easier to hit with a thumb */
+  .btn-add-room { width: 100%; justify-content: center; }
+  .btn-add-em { width: calc(100% - 32px); justify-content: center; margin: 10px 16px 14px; }
+
+  /* Tighten the summary table for narrow screens (still horizontally scrollable) */
+  .sum-table th, .sum-table td { padding: 9px 10px; font-size: 0.78rem; white-space: nowrap; }
+}
 </style>
 </head>
 <body>
@@ -171,7 +215,7 @@ header {
 <header>
   <div class="header-inner">
     <div class="header-text">
-      <h1>Heat Emitter Assessment</h1>
+      <h1>Heat Emitter Assessment <span class="beta-tag">(Beta)</span></h1>
     </div>
     <button class="print-btn" onclick="window.print()">Export Report</button>
   </div>
